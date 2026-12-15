@@ -47,6 +47,13 @@ function rgb([r, g, b]) {
 
 // --- Warrior editors -------------------------------------------------------
 
+// A sample's text, with a `;name` line added when the file lacks one so the
+// battle reports it under the name it was picked by.
+function sampleText(name) {
+  const text = sampleSource(name) ?? "";
+  return /^\s*;name\s*\S/m.test(text) ? text : `;name ${name}\n${text}`;
+}
+
 function addWarrior(sample) {
   const list = $("warriors");
   if (list.children.length >= MAX_WARRIORS) return;
@@ -61,7 +68,7 @@ function addWarrior(sample) {
   }
   select.addEventListener("change", () => {
     if (!select.value) return;
-    source.value = sampleSource(select.value);
+    source.value = sampleText(select.value);
     if (sampleIsExtended(select.value)) $("extended").checked = true;
   });
   source.addEventListener("input", () => {
@@ -75,7 +82,7 @@ function addWarrior(sample) {
   });
 
   select.value = sample;
-  source.value = sampleSource(sample) ?? "";
+  source.value = sampleText(sample);
   list.append(card);
   refreshWarriorCards();
 }
@@ -130,6 +137,9 @@ function layoutCanvas() {
   const rows = Math.ceil(size / columns);
   canvas.width = columns * CELL;
   canvas.height = rows * CELL;
+  // Fit the whole core on screen: cap the width at what the viewport's
+  // height allows for this grid's aspect ratio.
+  canvas.style.maxWidth = `calc((100vh - 13rem) * ${columns / rows})`;
   image = ctx.createImageData(canvas.width, canvas.height);
 }
 
